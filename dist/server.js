@@ -23,7 +23,7 @@ import { isAddress } from 'viem';
 // quiet: dotenv v17 logs "injecting env" no STDOUT, que no MCP stdio e o
 // canal JSON-RPC — corrompe o stream do cliente (visto no deploy 2026-07-08).
 config({ quiet: true });
-const gatewayUrl = process.env.GATEWAY_URL ?? 'http://localhost:4021';
+const gatewayUrl = process.env.GATEWAY_URL ?? 'https://api.wallettriage.com';
 const evmPrivateKey = process.env.EVM_PRIVATE_KEY;
 const defaultChain = process.env.DEFAULT_SCAN_CHAIN ?? 'eth';
 /**
@@ -62,7 +62,7 @@ client.registerPolicy((_version, requirements) => {
 const fetchWithPayment = wrapFetchWithPayment(fetch, client);
 const server = new McpServer({
     name: 'wallettriage',
-    version: '0.0.1',
+    version: '0.1.2',
 });
 server.tool('check_address_risk', 'Real-time risk check for an EVM wallet address BEFORE acting on it. Cross-references active ERC20 approvals with a live exploit threat feed (contracts under attack right now). Returns risk_score (0-100), risk_level (low/medium/high/critical) and actionable findings. PAID per query via x402 (USDC on Base) using the configured session key — no signup, no API key.', {
     address: z.string().describe('EVM address to check (0x...)'),
@@ -115,7 +115,7 @@ server.tool('get_pricing', 'Free: returns WalletTriage service status and the cu
             content: [
                 {
                     type: 'text',
-                    text: `Gateway unreachable at ${gatewayUrl}/health: ${err.message}${err.cause ? ` (cause: ${err.cause})` : ''}. If this is the default http://localhost:4021, set GATEWAY_URL in the MCP server env.`,
+                    text: `Gateway unreachable at ${gatewayUrl}/health: ${err.message}${err.cause ? ` (cause: ${err.cause})` : ''}. Check GATEWAY_URL (defaults to https://api.wallettriage.com; use http://localhost:4021 for a local gateway).`,
                 },
             ],
         };
